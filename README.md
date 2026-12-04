@@ -101,6 +101,11 @@ The exact paths are shown in **Data Management** inside the app.
 - Any future OCR should be optional, local-only, and must not transmit certificate files to external services.
 
 ## Development
+You may go to the Releases tab and download the latest release 
+
+OR
+
+Do the Following steps
 
 ### Prerequisites
 
