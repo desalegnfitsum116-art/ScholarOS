@@ -10,6 +10,8 @@ declare module "lucide-react" {
   export const CalendarClock: LucideIcon;
   export const Briefcase: LucideIcon;
   export const FolderOpen: LucideIcon;
+  export const HardDrive: LucideIcon;
+  export const RefreshCw: LucideIcon;
   export const Target: LucideIcon;
   export const Settings: LucideIcon;
   export const Database: LucideIcon;
