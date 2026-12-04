@@ -9,6 +9,7 @@ import { SubjectFormModal } from "../../features/subjects/SubjectFormModal";
 import { useSubjectStore } from "../../stores/subjectStore";
 import { db } from "../../lib/tauri/database";
 import type { Assignment, Resource, Certificate, AcademicGoal } from "../../types/database";
+import { useUpdateStore } from "../../stores/updateStore";
 
 type SearchResult = { kind: string; title: string; subtitle: string; path: string };
 
@@ -27,6 +28,7 @@ export function AppShell() {
   const subjects = useSubjectStore((s) => s.subjects);
 
   useEffect(() => { void loadSubjects(); }, [loadSubjects]);
+  useEffect(() => { void useUpdateStore.getState().init(); }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

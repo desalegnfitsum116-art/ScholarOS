@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="src/assets/ScholarOS-Text-Logo.png" width="300" alt="ScholarOS Logo">
+</p>
+
 # ScholarOS
 
 ScholarOS is a local-first, open-source desktop academic productivity application for students. It helps organize subjects, notes, assignments, test results, resources, feedback, certificates, revision, goals, timetable, and calendar records in one private workspace.

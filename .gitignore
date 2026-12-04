@@ -28,6 +28,9 @@ ScholarOS-backup-*/
 backups/
 exports/
 
+# Tauri updater signing keys (NEVER commit private keys)
+src-tauri/keys/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

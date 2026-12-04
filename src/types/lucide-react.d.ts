@@ -25,6 +25,9 @@ declare module "lucide-react" {
   export const Info: LucideIcon;
   export const MoreHorizontal: LucideIcon;
   export const Tag: LucideIcon;
+  export const RotateCcw: LucideIcon;
+  export const CheckCircle2: LucideIcon;
+  export const AlertCircle: LucideIcon;
   export const X: LucideIcon;
   export const LayoutDashboard: LucideIcon;
   export const BookOpen: LucideIcon;

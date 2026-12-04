@@ -5,6 +5,7 @@ import { Input } from "../../components/ui/Input";
 import { useUIStore } from "../../stores/uiStore";
 import { cn } from "../../lib/utils";
 import type { ThemeMode } from "../../types";
+import { UpdatesSection } from "./UpdatesSection";
 
 const themes: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
   { value: "light", label: "Light", icon: Sun },
@@ -45,6 +46,8 @@ export function SettingsPage() {
             <p className="text-xs text-text-muted">Used for the dashboard greeting. Stored locally in app preferences.</p>
           </CardContent>
         </Card>
+
+        <UpdatesSection />
 
         <Card>
           <CardHeader><CardTitle>Local-first data</CardTitle></CardHeader>
