@@ -1,4 +1,4 @@
-import { Moon, Sun, Monitor } from "lucide-react";
+import { Moon, Sun, Monitor, Info } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
@@ -43,6 +43,21 @@ export function SettingsPage() {
             <label className="block text-sm font-medium text-text" htmlFor="displayName">Display name</label>
             <Input id="displayName" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Your name" className="max-w-sm" />
             <p className="text-xs text-text-muted">Used for the dashboard greeting. Stored locally in app preferences.</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>Local-first data</CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-sm text-text-muted">
+            <p>ScholarOS stores your academic records in a local SQLite database and keeps uploaded attachments in an app-managed attachments folder on this device.</p>
+            <p>Use <span className="font-medium text-text">Data Management</span> for backups, restore, export/import, and integrity checks.</p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader><CardTitle>About</CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-sm text-text-muted">
+            <div className="flex items-start gap-2"><Info size={16} className="mt-0.5 shrink-0" /><div><p className="font-medium text-text">ScholarOS</p><p>Local-first, open-source desktop academic productivity app. Version 0.1.0.</p><p className="mt-1">No telemetry. No cloud backend. No embedded private API keys.</p></div></div>
           </CardContent>
         </Card>
       </div>

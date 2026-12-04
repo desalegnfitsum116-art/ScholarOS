@@ -1,3 +1,16 @@
+pub mod academic_goals;
+pub mod activity;
+pub mod assignments;
+pub mod attachments;
+pub mod calendar;
+pub mod certificates;
+pub mod data_management;
+pub mod notes;
+pub mod resources;
+pub mod revision_topics;
 pub mod settings;
 pub mod subjects;
 pub mod system;
+pub mod teacher_feedback;
+pub mod test_results;
+pub mod timetable;

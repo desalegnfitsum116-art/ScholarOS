@@ -1,7 +1,7 @@
 use rusqlite::params;
 use tauri::State;
 use uuid::Uuid;
-use crate::{db::connection::DbState, error::AppError, models::subject::{CreateSubjectInput, Subject, UpdateSubjectInput}};
+use crate::{commands::attachments::cleanup_entity_attachments_bulk, db::connection::DbState, error::AppError, models::subject::{CreateSubjectInput, Subject, UpdateSubjectInput}};
 
 fn map_subject(row: &rusqlite::Row<'_>) -> rusqlite::Result<Subject> {
     Ok(Subject {
@@ -97,9 +97,39 @@ pub fn update_subject(state: State<'_, DbState>, input: UpdateSubjectInput) -> R
     get_subject(state, input.id)?.ok_or_else(|| AppError::new("Subject not found after update"))
 }
 
+fn collect_ids(conn: &rusqlite::Connection, sql: &str, id: &str) -> Result<Vec<String>, AppError> {
+    let mut stmt = conn.prepare(sql)?;
+    let rows = stmt.query_map(params![id], |r| r.get(0))?;
+    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+}
+
 #[tauri::command]
 pub fn delete_subject(state: State<'_, DbState>, id: String) -> Result<(), AppError> {
     let conn = state.conn.lock().map_err(|_| AppError::new("Failed to lock database connection"))?;
+    // Collect child entity IDs for attachment cleanup before cascade delete
+    let note_ids = collect_ids(&conn, "SELECT id FROM notes WHERE subject_id=?1", &id)?;
+    let assignment_ids = collect_ids(&conn, "SELECT id FROM assignments WHERE subject_id=?1", &id)?;
+    let resource_ids = collect_ids(&conn, "SELECT id FROM resources WHERE subject_id=?1", &id)?;
+    let feedback_ids = collect_ids(&conn, "SELECT id FROM teacher_feedback WHERE subject_id=?1", &id)?;
+    let certificate_ids = collect_ids(&conn, "SELECT id FROM certificates WHERE subject_id=?1", &id)?;
+    let test_ids = collect_ids(&conn, "SELECT id FROM test_results WHERE subject_id=?1", &id)?;
+    let goal_ids = collect_ids(&conn, "SELECT id FROM academic_goals WHERE subject_id=?1", &id)?;
+    let revision_ids = collect_ids(&conn, "SELECT id FROM revision_topics WHERE subject_id=?1", &id)?;
+    let timetable_ids = collect_ids(&conn, "SELECT id FROM timetable_entries WHERE subject_id=?1", &id)?;
+    let event_ids = collect_ids(&conn, "SELECT id FROM calendar_events WHERE subject_id=?1", &id)?;
+
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "note", &note_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "assignment", &assignment_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "resource", &resource_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "teacher_feedback", &feedback_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "certificate", &certificate_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "test_result", &test_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "academic_goal", &goal_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "revision_topic", &revision_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "timetable_entry", &timetable_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "calendar_event", &event_ids)?;
+    cleanup_entity_attachments_bulk(&conn, &state.attachments_dir, "subject", &[id.clone()])?;
+
     let affected = conn.execute("DELETE FROM subjects WHERE id = ?1", params![id])?;
     if affected == 0 { return Err(AppError::new("Subject not found")); }
     Ok(())

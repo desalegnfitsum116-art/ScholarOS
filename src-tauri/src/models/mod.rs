@@ -1,1 +1,12 @@
+pub mod academic_goal;
+pub mod activity;
+pub mod assignment;
+pub mod calendar_event;
+pub mod certificate;
+pub mod note;
+pub mod resource;
+pub mod revision_topic;
 pub mod subject;
+pub mod teacher_feedback;
+pub mod test_result;
+pub mod timetable;

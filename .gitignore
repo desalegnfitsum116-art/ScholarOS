@@ -11,6 +11,22 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Local app data / backups (never commit personal data)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+ScholarOS-backup-*/
+backups/
+exports/
 
 # Editor directories and files
 .vscode/*

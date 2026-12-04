@@ -2,13 +2,13 @@
 import {
   LayoutDashboard, BookOpen, CalendarDays, CalendarClock, Briefcase, FolderOpen,
   Target, Settings, Database, PanelLeftClose, PanelLeftOpen, GraduationCap,
-  Calculator, Microscope, Landmark, Plus, Search,
+  Calculator, Microscope, Landmark, Plus, Search, FlaskConical,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import logo from "../../assets/scholaros-light-logo.png";
 import { cn } from "../../lib/utils";
 import { useUIStore } from "../../stores/uiStore";
-import { DEMO_SUBJECTS } from "../../data/demo";
+import { useSubjectStore } from "../../stores/subjectStore";
 
 const mainNav = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -26,7 +26,7 @@ const bottomNav = [
   { to: "/data-management", label: "Data Management", icon: Database },
 ];
 
-const iconMap: Record<string, LucideIcon> = { Calculator, Microscope, Landmark, BookOpen };
+const iconMap: Record<string, LucideIcon> = { Calculator, Microscope, Landmark, BookOpen, FlaskConical, Briefcase, GraduationCap, Target };
 
 function NavItem({ to, label, icon: Icon, collapsed }: { to: string; label: string; icon: LucideIcon; collapsed: boolean }) {
   return (
@@ -48,9 +48,12 @@ function NavItem({ to, label, icon: Icon, collapsed }: { to: string; label: stri
   );
 }
 
-export function Sidebar({ onOpenSearch }: { onOpenSearch: () => void }) {
+export function Sidebar({ onOpenSearch, onAddSubject }: { onOpenSearch: () => void; onAddSubject: () => void }) {
   const collapsed = useUIStore((s) => s.sidebarCollapsed);
   const toggle = useUIStore((s) => s.toggleSidebar);
+  const subjects = useSubjectStore((s) => s.subjects);
+  const loading = useSubjectStore((s) => s.loading);
+  const initialized = useSubjectStore((s) => s.initialized);
 
   return (
     <aside className={cn("flex h-full shrink-0 flex-col border-r border-border bg-bg-subtle transition-[width] duration-200", collapsed ? "w-16" : "w-64")}>
@@ -97,13 +100,13 @@ export function Sidebar({ onOpenSearch }: { onOpenSearch: () => void }) {
           {!collapsed && (
             <div className="mb-2 flex items-center justify-between px-2">
               <span className="text-xs font-medium uppercase tracking-wider text-text-faint">Subjects</span>
-              <button className="rounded p-1 text-text-faint hover:bg-bg-muted hover:text-text" aria-label="Add subject (Phase 3)" title="Add subject (available in Phase 3)">
+              <button className="rounded p-1 text-text-faint hover:bg-bg-muted hover:text-text" aria-label="Add subject" title="Add subject" onClick={onAddSubject}>
                 <Plus size={14} />
               </button>
             </div>
           )}
           <div className="space-y-0.5">
-            {DEMO_SUBJECTS.map((subject) => {
+            {subjects.map((subject) => {
               const Icon = iconMap[subject.icon] ?? BookOpen;
               return (
                 <NavLink
@@ -125,10 +128,10 @@ export function Sidebar({ onOpenSearch }: { onOpenSearch: () => void }) {
                 </NavLink>
               );
             })}
+            {!loading && initialized && subjects.length === 0 && !collapsed && (
+              <p className="px-2 py-2 text-xs text-text-faint">No subjects yet. Add your first subject.</p>
+            )}
           </div>
-          {!collapsed && (
-            <p className="px-2 pt-2 text-[11px] text-text-faint">Demo subjects shown for Phase 1.</p>
-          )}
         </div>
       </nav>
 
