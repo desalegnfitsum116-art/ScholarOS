@@ -10,6 +10,7 @@ pub struct AcademicGoal {
     pub target_date: Option<String>,
     pub completed: bool,
     pub progress: Option<f64>,
+    pub category: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -24,4 +25,5 @@ pub struct AcademicGoalInput {
     pub target_date: Option<String>,
     pub completed: Option<bool>,
     pub progress: Option<f64>,
+    pub category: Option<String>,
 }

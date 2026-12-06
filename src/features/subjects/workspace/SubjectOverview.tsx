@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BookOpen, FlaskConical, Briefcase, FolderOpen, Target } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "../../../components/ui/Card";
 import { db } from "../../../lib/tauri/database";
+import { subjectColorVar } from "../../../lib/subjects";
 import type { Subject } from "../../../types/database";
 
 export function SubjectOverview({ subject }: { subject: Subject }) {
@@ -31,7 +32,7 @@ export function SubjectOverview({ subject }: { subject: Subject }) {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {items.map((i) => (
-          <Card key={i.label}><CardContent className="p-4"><div className="flex items-center gap-3"><div className="rounded-lg bg-primary-soft p-2 text-primary"><i.icon size={16} /></div><div><p className="text-xl font-semibold">{i.value}</p><p className="text-xs text-text-muted">{i.label}</p></div></div></CardContent></Card>
+          <Card key={i.label}><CardContent className="p-4"><div className="flex items-center gap-3"><div className="subject-tint rounded-lg border p-2" style={subjectColorVar(subject.color)}><i.icon size={16} /></div><div><p className="text-xl font-semibold">{i.value}</p><p className="text-xs text-text-muted">{i.label}</p></div></div></CardContent></Card>
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-2">

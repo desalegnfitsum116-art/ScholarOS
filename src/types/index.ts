@@ -1,4 +1,5 @@
 ﻿export type ThemeMode = "light" | "dark" | "system";
+export type Accent = "blue" | "purple" | "emerald" | "cyan" | "orange" | "rose";
 
 export interface SubjectSummary {
   id: string;

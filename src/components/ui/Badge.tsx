@@ -6,8 +6,8 @@ type Tone = "default" | "primary" | "success" | "warning" | "danger";
 const tones: Record<Tone, string> = {
   default: "bg-bg-muted text-text-muted",
   primary: "bg-primary-soft text-primary",
-  success: "bg-emerald-500/12 text-success",
-  warning: "bg-amber-500/12 text-warning",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
 };
 

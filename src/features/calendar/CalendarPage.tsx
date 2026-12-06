@@ -4,9 +4,13 @@ import { PageHeader } from "../../components/layout/PageHeader";
 import { Button } from "../../components/ui/Button";
 import { Card, CardContent } from "../../components/ui/Card";
 import { Input } from "../../components/ui/Input";
+import { Select } from "../../components/ui/Select";
+import { Textarea } from "../../components/ui/Textarea";
 import { Modal } from "../../components/ui/Modal";
 import { ConfirmDialog } from "../../components/feedback/ConfirmDialog";
 import { db } from "../../lib/tauri/database";
+import { cn } from "../../lib/utils";
+import { subjectColorVar } from "../../lib/subjects";
 import { useSubjectStore } from "../../stores/subjectStore";
 import type { CalendarEvent } from "../../types/database";
 
@@ -25,6 +29,7 @@ export function CalendarPage() {
   const [error, setError] = useState<string | null>(null);
   const load = useCallback(async () => { try { setEvents(await db.listCalendarEvents()); } catch (e: any) { setError(e?.message || String(e)); } }, []);
   useEffect(() => { void load(); }, [load]);
+  const subjectMap = useMemo(() => Object.fromEntries(subjects.map((s) => [s.id, s])), [subjects]);
 
   const monthDays = useMemo(() => {
     const first = startOfMonth(cursor); const last = endOfMonth(cursor);
@@ -81,7 +86,7 @@ export function CalendarPage() {
           {monthDays.days.map((d) => { const ds = fmtDate(d); const dayEvents = eventsForDate(ds); const inMonth = d.getMonth()===cursor.getMonth(); return (
             <button key={ds+d.getMonth()} onClick={() => { setCursor(d); }} className={`min-h-24 bg-surface p-2 text-left hover:bg-surface-hover ${inMonth?"":"opacity-40"}`}>
               <div className="text-xs text-text-muted">{d.getDate()}</div>
-              <div className="mt-1 space-y-1">{dayEvents.slice(0,2).map((e) => <div key={e.id} className="truncate rounded bg-primary-soft px-1 py-0.5 text-[11px] text-primary">{e.title}</div>)}{dayEvents.length>2 && <div className="text-[11px] text-text-muted">+{dayEvents.length-2} more</div>}</div>
+              <div className="mt-1 space-y-1">{dayEvents.slice(0,2).map((e) => { const subject = e.subjectId ? subjectMap[e.subjectId] : undefined; return <div key={e.id} className={cn("truncate rounded border px-1 py-0.5 text-[11px]", subject ? "subject-tint" : "bg-primary-soft text-primary")} style={subject ? subjectColorVar(subject.color) : undefined}>{e.title}</div>; })}{dayEvents.length>2 && <div className="text-[11px] text-text-muted">+{dayEvents.length-2} more</div>}</div>
             </button>
           ); })}
         </div>
@@ -93,8 +98,8 @@ export function CalendarPage() {
         <div className="space-y-3">
           <div><label className="mb-1 block text-sm font-medium">Title</label><Input value={editing?.title||""} onChange={(e)=>setEditing(s=>({...s,title:e.target.value}))} /></div>
           <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-sm font-medium">Start</label><Input type="datetime-local" value={editing?.startAt||""} onChange={(e)=>setEditing(s=>({...s,startAt:e.target.value}))} /></div><div><label className="mb-1 block text-sm font-medium">End</label><Input type="datetime-local" value={editing?.endAt||""} onChange={(e)=>setEditing(s=>({...s,endAt:e.target.value}))} /></div></div>
-          <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-sm font-medium">Type</label><select className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm" value={editing?.eventType||"event"} onChange={(e)=>setEditing(s=>({...s,eventType:e.target.value}))}><option value="event">Event</option><option value="assignment">Assignment</option><option value="test">Test</option><option value="exam">Exam</option><option value="study">Study session</option><option value="reminder">Reminder</option></select></div><div><label className="mb-1 block text-sm font-medium">Subject</label><select className="h-9 w-full rounded-md border border-border bg-surface px-3 text-sm" value={editing?.subjectId||""} onChange={(e)=>setEditing(s=>({...s,subjectId:e.target.value||undefined}))}><option value="">None</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></div></div>
-          <div><label className="mb-1 block text-sm font-medium">Description</label><textarea className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm" value={editing?.description||""} onChange={(e)=>setEditing(s=>({...s,description:e.target.value}))} /></div>
+          <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-sm font-medium">Type</label><Select value={editing?.eventType||"event"} onChange={(e)=>setEditing(s=>({...s,eventType:e.target.value}))}><option value="event">Event</option><option value="assignment">Assignment</option><option value="test">Test</option><option value="exam">Exam</option><option value="study">Study session</option><option value="reminder">Reminder</option></Select></div><div><label className="mb-1 block text-sm font-medium">Subject</label><Select value={editing?.subjectId||""} onChange={(e)=>setEditing(s=>({...s,subjectId:e.target.value||undefined}))}><option value="">None</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</Select></div></div>
+          <div><label className="mb-1 block text-sm font-medium">Description</label><Textarea value={editing?.description||""} onChange={(e)=>setEditing(s=>({...s,description:e.target.value}))} /></div>
         </div>
       </Modal>
       <ConfirmDialog open={!!deleting} title="Delete event?" description={`Delete "${deleting?.title}"?`} confirmLabel="Delete" destructive onClose={() => setDeleting(null)} onConfirm={async () => { if (deleting) { await db.deleteCalendarEvent(deleting.id); setDeleting(null); await load(); } }} />

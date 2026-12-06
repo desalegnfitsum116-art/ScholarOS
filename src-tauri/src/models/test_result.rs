@@ -14,6 +14,7 @@ pub struct TestResult {
     pub assessment_type: Option<String>,
     pub teacher_comments: Option<String>,
     pub personal_reflection: Option<String>,
+    pub grading_scale: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -31,4 +32,5 @@ pub struct TestResultInput {
     pub assessment_type: Option<String>,
     pub teacher_comments: Option<String>,
     pub personal_reflection: Option<String>,
+    pub grading_scale: Option<String>,
 }

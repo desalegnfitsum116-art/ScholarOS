@@ -3,6 +3,7 @@ import { useUIStore } from "../../stores/uiStore";
 
 export function ThemeSync() {
   const theme = useUIStore((s) => s.theme);
+  const accent = useUIStore((s) => s.accent);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -15,6 +16,10 @@ export function ThemeSync() {
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+  }, [accent]);
 
   return null;
 }

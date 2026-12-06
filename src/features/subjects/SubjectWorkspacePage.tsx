@@ -1,17 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, Pencil, Archive, ArchiveRestore, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { BookOpen, Pencil, Archive, ArchiveRestore, Trash2 } from "lucide-react";
 import { PageHeader } from "../../components/layout/PageHeader";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { Button } from "../../components/ui/Button";
 import { Badge } from "../../components/ui/Badge";
+import { Tabs } from "../../components/ui/Tabs";
+import { SubjectAvatar } from "../../components/ui/SubjectAvatar";
 import { ConfirmDialog } from "../../components/feedback/ConfirmDialog";
 import { SubjectFormModal } from "./SubjectFormModal";
 import { db } from "../../lib/tauri/database";
 import { useSubjectStore } from "../../stores/subjectStore";
 import type { Subject } from "../../types/database";
-import { cn } from "../../lib/utils";
 import { SubjectOverview } from "./workspace/SubjectOverview";
+import { WorkspaceCanvas } from "./workspace/WorkspaceCanvas";
 import { NotesSection } from "./workspace/NotesSection";
 import { TestResultsSection } from "./workspace/TestResultsSection";
 import { AssignmentsSection } from "./workspace/AssignmentsSection";
@@ -21,19 +23,19 @@ import { CertificatesSection } from "./workspace/CertificatesSection";
 import { RevisionSection } from "./workspace/RevisionSection";
 import { GoalsSection } from "./workspace/GoalsSection";
 import { HistorySection } from "./workspace/HistorySection";
-
-const tabs = ["Overview","Notes","Test Results","Assignments","Resources","Feedback","Certificates","Revision","Goals","History"] as const;
-type Tab = typeof tabs[number];
+import { SUBJECT_TABS, SUBJECT_TAB_QUERY_MAP, type SubjectTab } from "./tabs";
 
 export function SubjectWorkspacePage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { updateSubject, archiveSubject, restoreSubject, deleteSubject } = useSubjectStore();
+  const touchSubject = useSubjectStore((s) => s.touchSubject);
+  const touchedRef = useRef<string | null>(null);
   const [subject, setSubject] = useState<Subject | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("Overview");
+  const [tab, setTab] = useState<SubjectTab>("Workspace");
   const [editOpen, setEditOpen] = useState(false);
   const [confirm, setConfirm] = useState<"archive" | "restore" | "delete" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,9 +50,13 @@ export function SubjectWorkspacePage() {
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
+    if (!id || touchedRef.current === id) return;
+    touchedRef.current = id;
+    void touchSubject(id);
+  }, [id, touchSubject]);
+  useEffect(() => {
     const requested = (searchParams.get("tab") || "").toLowerCase();
-    const map: Record<string, Tab> = { overview: "Overview", notes: "Notes", "test-results": "Test Results", tests: "Test Results", assignments: "Assignments", resources: "Resources", feedback: "Feedback", certificates: "Certificates", revision: "Revision", goals: "Goals", history: "History" };
-    setTab(map[requested] || "Overview");
+    setTab(SUBJECT_TAB_QUERY_MAP[requested] || "Workspace");
   }, [id, searchParams]);
 
   const run = async (fn: () => Promise<void>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
@@ -59,7 +65,11 @@ export function SubjectWorkspacePage() {
   if (error || !subject) {
     return (
       <div className="p-6 lg:p-8">
-        <PageHeader title="Subject not found" description={error || "The requested subject could not be found."} />
+        <PageHeader
+          title="Subject not found"
+          description={error || "The requested subject could not be found."}
+          breadcrumbs={[{ label: "Subjects", to: "/subjects" }, { label: "Not found" }]}
+        />
         <EmptyState icon={BookOpen} title="Subject unavailable" description="Select a subject from the sidebar or subjects page." action={<Button onClick={() => navigate("/subjects")}>Go to subjects</Button>} />
       </div>
     );
@@ -67,13 +77,13 @@ export function SubjectWorkspacePage() {
 
   return (
     <div className="p-6 lg:p-8">
-      <Link to="/subjects" className="mb-4 inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text"><ArrowLeft size={14} /> Back to subjects</Link>
       <PageHeader
-        eyebrow="Subject workspace"
         title={subject.name}
+        breadcrumbs={[{ label: "Subjects", to: "/subjects" }, { label: subject.name }]}
+        icon={<SubjectAvatar icon={subject.icon} color={subject.color} size="lg" />}
         description={subject.description || "No description added yet."}
         actions={
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone={subject.status === "active" ? "primary" : "default"}>{subject.status}</Badge>
             <Button variant="ghost" size="sm" onClick={() => setEditOpen(true)}><Pencil size={14} /> Edit</Button>
             {subject.status === "active"
@@ -84,12 +94,9 @@ export function SubjectWorkspacePage() {
         }
       />
 
-      <div className="mb-6 flex flex-wrap gap-1 border-b border-border">
-        {tabs.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={cn("px-3 py-2 text-sm border-b-2 -mb-px transition-colors", tab === t ? "border-primary text-text font-medium" : "border-transparent text-text-muted hover:text-text")}>{t}</button>
-        ))}
-      </div>
+      <Tabs items={SUBJECT_TABS} value={tab} onChange={setTab} accentColor={subject.color} />
 
+      {tab === "Workspace" && <WorkspaceCanvas subject={subject} onOpenSection={setTab} />}
       {tab === "Overview" && <SubjectOverview subject={subject} />}
       {tab === "Notes" && <NotesSection subjectId={subject.id} />}
       {tab === "Test Results" && <TestResultsSection subjectId={subject.id} />}

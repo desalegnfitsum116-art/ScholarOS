@@ -1,8 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
   AcademicGoal, AcademicGoalInput, ActivityLog, Assignment, AssignmentInput, Certificate, CertificateInput,
-  CreateSubjectInput, DbInfo, Note, NoteInput, Resource, ResourceInput, RevisionTopic, RevisionTopicInput,
-  SettingEntry, Subject, TeacherFeedback, TeacherFeedbackInput, TestResult, TestResultInput, UpdateSubjectInput,
+  CreateSubjectGroupInput, CreateSubjectInput, DashboardLayout, DashboardWidgetInput, DbInfo, Note, NoteFolder, NoteFolderInput, NoteInput, Resource, ResourceInput, RevisionTopic, RevisionTopicInput,
+  SettingEntry, Subject, SubjectGroup, TeacherFeedback, TeacherFeedbackInput, TestResult, TestResultInput, UpdateSubjectGroupInput, UpdateSubjectInput,
+  WorkspaceBlockInput, WorkspaceLayout,
 } from "../../types/database";
 
 export const db = {
@@ -12,13 +13,26 @@ export const db = {
   createSubject: (input: CreateSubjectInput) => invoke<Subject>("create_subject", { input }),
   updateSubject: (input: UpdateSubjectInput) => invoke<Subject>("update_subject", { input }),
   deleteSubject: (id: string) => invoke<void>("delete_subject", { id }),
+  listSubjectGroups: () => invoke<SubjectGroup[]>("list_subject_groups"),
+  createSubjectGroup: (input: CreateSubjectGroupInput) => invoke<SubjectGroup>("create_subject_group", { input }),
+  updateSubjectGroup: (input: UpdateSubjectGroupInput) => invoke<SubjectGroup>("update_subject_group", { input }),
+  deleteSubjectGroup: (id: string) => invoke<void>("delete_subject_group", { id }),
+  reorderSubjectGroups: (groupIds: string[]) => invoke<SubjectGroup[]>("reorder_subject_groups", { groupIds }),
+  setSubjectFavorite: (id: string, favorite: boolean) => invoke<Subject>("set_subject_favorite", { id, favorite }),
+  moveSubjectToGroup: (subjectId: string, groupId: string | null) => invoke<Subject>("move_subject_to_group", { subjectId, groupId }),
+  reorderSubjects: (subjectIds: string[]) => invoke<Subject[]>("reorder_subjects", { subjectIds }),
+  touchSubject: (id: string) => invoke<void>("touch_subject", { id }),
   getSetting: (key: string) => invoke<string | null>("get_setting", { key }),
   setSetting: (key: string, value: string) => invoke<void>("set_setting", { key, value }),
   listSettings: () => invoke<SettingEntry[]>("list_settings"),
 
   listNotes: (subjectId: string) => invoke<Note[]>("list_notes", { subjectId }),
+  listAllNotes: () => invoke<Note[]>("list_all_notes"),
   saveNote: (input: NoteInput) => invoke<Note>("save_note", { input }),
   deleteNote: (id: string) => invoke<void>("delete_note", { id }),
+  listNoteFolders: (subjectId: string) => invoke<NoteFolder[]>("list_note_folders", { subjectId }),
+  saveNoteFolder: (input: NoteFolderInput) => invoke<NoteFolder>("save_note_folder", { input }),
+  deleteNoteFolder: (id: string) => invoke<void>("delete_note_folder", { id }),
 
   listAssignments: (subjectId: string) => invoke<Assignment[]>("list_assignments", { subjectId }),
   listAllAssignments: () => invoke<Assignment[]>("list_all_assignments"),
@@ -36,6 +50,7 @@ export const db = {
   deleteResource: (id: string) => invoke<void>("delete_resource", { id }),
 
   listTeacherFeedback: (subjectId: string) => invoke<TeacherFeedback[]>("list_teacher_feedback", { subjectId }),
+  listAllTeacherFeedback: () => invoke<TeacherFeedback[]>("list_all_teacher_feedback"),
   saveTeacherFeedback: (input: TeacherFeedbackInput) => invoke<TeacherFeedback>("save_teacher_feedback", { input }),
   deleteTeacherFeedback: (id: string) => invoke<void>("delete_teacher_feedback", { id }),
 
@@ -45,6 +60,7 @@ export const db = {
   deleteCertificate: (id: string) => invoke<void>("delete_certificate", { id }),
 
   listRevisionTopics: (subjectId: string) => invoke<RevisionTopic[]>("list_revision_topics", { subjectId }),
+  listAllRevisionTopics: () => invoke<RevisionTopic[]>("list_all_revision_topics"),
   saveRevisionTopic: (input: RevisionTopicInput) => invoke<RevisionTopic>("save_revision_topic", { input }),
   deleteRevisionTopic: (id: string) => invoke<void>("delete_revision_topic", { id }),
 
@@ -55,6 +71,14 @@ export const db = {
 
   listSubjectActivity: (subjectId: string, limit?: number) => invoke<ActivityLog[]>("list_subject_activity", { subjectId, limit }),
   listRecentActivity: (limit?: number) => invoke<ActivityLog[]>("list_recent_activity", { limit }),
+
+  getWorkspaceLayout: (subjectId: string) => invoke<WorkspaceLayout>("get_workspace_layout", { subjectId }),
+  saveWorkspaceLayout: (subjectId: string, blocks: WorkspaceBlockInput[]) => invoke<WorkspaceLayout>("save_workspace_layout", { subjectId, blocks }),
+  resetWorkspaceLayout: (subjectId: string) => invoke<WorkspaceLayout>("reset_workspace_layout", { subjectId }),
+
+  getDashboardLayout: () => invoke<DashboardLayout>("get_dashboard_layout"),
+  saveDashboardLayout: (widgets: DashboardWidgetInput[]) => invoke<DashboardLayout>("save_dashboard_layout", { widgets }),
+  resetDashboardLayout: () => invoke<DashboardLayout>("reset_dashboard_layout"),
 
   listTimetableEntries: () => invoke<import("../../types/database").TimetableEntry[]>("list_timetable_entries"),
   saveTimetableEntry: (input: import("../../types/database").TimetableEntryInput) => invoke<import("../../types/database").TimetableEntry>("save_timetable_entry", { input }),

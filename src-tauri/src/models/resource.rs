@@ -10,6 +10,7 @@ pub struct Resource {
     pub resource_type: String,
     pub url: Option<String>,
     pub personal_comments: Option<String>,
+    pub tags: Vec<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -24,4 +25,5 @@ pub struct ResourceInput {
     pub resource_type: Option<String>,
     pub url: Option<String>,
     pub personal_comments: Option<String>,
+    pub tags: Option<Vec<String>>,
 }

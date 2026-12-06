@@ -14,6 +14,7 @@ pub struct TeacherFeedback {
     pub improvement_suggestions: Option<String>,
     pub personal_response: Option<String>,
     pub reviewed: bool,
+    pub category: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -32,4 +33,5 @@ pub struct TeacherFeedbackInput {
     pub improvement_suggestions: Option<String>,
     pub personal_response: Option<String>,
     pub reviewed: Option<bool>,
+    pub category: Option<String>,
 }
